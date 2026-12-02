@@ -98,9 +98,9 @@ assert.ok(marriagePrompt.includes('D9 Navamsha'), 'Marriage prompt should includ
 assert.ok(marriagePrompt.includes('Favorable (16)'), 'Divisional table should include Favorable (16) varga count');
 assert.ok(!marriagePrompt.includes('D10 Dashamsha'), 'Marriage prompt should omit D10 Dashamsha');
 assert.ok(!marriagePrompt.includes('D60 Shashtiamsha'), 'Marriage prompt should omit D60 Shashtiamsha');
-assert.ok(!marriagePrompt.includes('SARVASHTAKAVARGA'), 'Marriage prompt should omit SAV');
-assert.ok(!marriagePrompt.includes('SHADBALA'), 'Marriage prompt should omit Shadbala');
-assert.ok(!marriagePrompt.includes('Yogini Dasha'), 'Marriage prompt should omit Yogini Dasha');
+assert.ok(marriagePrompt.includes('SARVASHTAKAVARGA'), 'Marriage prompt should include SAV');
+assert.ok(marriagePrompt.includes('SHADBALA'), 'Marriage prompt should include Shadbala');
+assert.ok(marriagePrompt.includes('Yogini Dasha'), 'Marriage prompt should include Yogini Dasha');
 assert.ok(!marriagePrompt.includes('| Planet | D1 Rashi |'), 'Divisional table should not repeat D1 Rashi');
 assert.ok(!marriagePrompt.includes('Jaimini'), 'Should not claim Jaimini data when none is provided');
 assert.ok(!marriagePrompt.includes('Please structure your response'), 'Should not prescribe response structure');
@@ -116,19 +116,20 @@ const healthPrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'hea
 assert.ok(healthPrompt.includes('D30 Trimshamsha'), 'Health prompt should include D30 Trimshamsha');
 assert.ok(healthPrompt.includes('SHADBALA'), 'Health prompt should include Shadbala');
 
-// 4. Custom preset is lean by default, and respects section overrides
+// 4. Custom preset includes Shadbala by default, and respects section overrides
 const customLean = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'custom', customQuestion: 'Will I move abroad?' });
 assert.ok(customLean.includes('Will I move abroad?'));
-assert.ok(!customLean.includes('SHADBALA'));
+assert.ok(customLean.includes('SHADBALA'));
 assert.ok(!customLean.includes('DETECTED YOGAS'));
 
-const customWithShadbala = generateGeminiPrompt({
+const customWithOverrides = generateGeminiPrompt({
   ...baseInput,
   selectedPresetId: 'custom',
   customQuestion: 'Will I move abroad?',
-  sections: { ...getPresetDefaultSections('custom'), shadbala: true }
+  sections: { ...getPresetDefaultSections('custom'), sav: false, shadbala: false }
 });
-assert.ok(customWithShadbala.includes('SHADBALA'));
+assert.ok(!customWithOverrides.includes('SARVASHTAKAVARGA'));
+assert.ok(!customWithOverrides.includes('SHADBALA'));
 
 // 5. Focused mode omits pre-baked Yogini classical quote; comprehensive mode includes all sections
 const dashaFocused = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'dasha', promptMode: 'focused' });
@@ -137,7 +138,7 @@ assert.ok(!dashaFocused.includes('Pre-baked reading should be omitted'), 'Focuse
 
 const generalFocused = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'focused' });
 assert.ok(!generalFocused.includes('DETECTED YOGAS'), 'Focused general prompt should omit DETECTED YOGAS by default');
-assert.ok(!generalFocused.includes('PARASHARI ASPECTS'), 'Focused general prompt should omit Drishti by default');
+assert.ok(generalFocused.includes('PARASHARI ASPECTS'), 'Focused general prompt should include Drishti by default');
 assert.ok(!generalFocused.includes('**House Lords:**'), 'Should not include derived House Lords');
 assert.ok(!generalFocused.includes('**Conjunctions:**'), 'Should not include derived Conjunctions');
 assert.ok(generalFocused.includes('## BHAVABALA'), 'Should include BHAVABALA house strengths');

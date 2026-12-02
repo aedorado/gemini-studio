@@ -77,7 +77,7 @@ const PRESET_CONFIG = {
       sav: true,
       yogini: true,
       transits: true,
-      drishti: false,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -89,9 +89,9 @@ const PRESET_CONFIG = {
       shadbala: true,
       bhavabala: true,
       sav: true,
-      yogini: false,
-      transits: false,
-      drishti: false,
+      yogini: true,
+      transits: true,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -100,12 +100,12 @@ const PRESET_CONFIG = {
     vargas: ['D7', 'D9'],
     sections: {
       panchanga: false,
-      shadbala: false,
+      shadbala: true,
       bhavabala: true,
-      sav: false,
-      yogini: false,
-      transits: false,
-      drishti: false,
+      sav: true,
+      yogini: true,
+      transits: true,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -117,9 +117,9 @@ const PRESET_CONFIG = {
       shadbala: true,
       bhavabala: true,
       sav: true,
-      yogini: false,
+      yogini: true,
       transits: true,
-      drishti: false,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -128,12 +128,12 @@ const PRESET_CONFIG = {
     vargas: ['D9', 'D10'],
     sections: {
       panchanga: false,
-      shadbala: false,
+      shadbala: true,
       bhavabala: false,
       sav: true,
       yogini: true,
       transits: true,
-      drishti: false,
+      drishti: true,
       yogas: false,
       lifeEvents: true
     }
@@ -145,9 +145,9 @@ const PRESET_CONFIG = {
       shadbala: true,
       bhavabala: true,
       sav: true,
-      yogini: false,
-      transits: false,
-      drishti: false,
+      yogini: true,
+      transits: true,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -156,12 +156,12 @@ const PRESET_CONFIG = {
     vargas: ['D9', 'D20', 'D60'],
     sections: {
       panchanga: true,
-      shadbala: false,
+      shadbala: true,
       bhavabala: false,
-      sav: false,
-      yogini: false,
-      transits: false,
-      drishti: false,
+      sav: true,
+      yogini: true,
+      transits: true,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -170,12 +170,12 @@ const PRESET_CONFIG = {
     vargas: ['D9', 'D10'],
     sections: {
       panchanga: false,
-      shadbala: false,
+      shadbala: true,
       bhavabala: false,
-      sav: false,
-      yogini: false,
-      transits: false,
-      drishti: false,
+      sav: true,
+      yogini: true,
+      transits: true,
+      drishti: true,
       yogas: false,
       lifeEvents: false
     }
@@ -342,9 +342,6 @@ export function generateGeminiPrompt({
         text += `- **Active:** **${cr.md} MD** (${cr.mdSpan}) › **${cr.ad} AD** (${cr.adSpan}) › **${cr.pd} PD** (${cr.startStr} to ${cr.endStr}, ${cr.progressPct}%)\n`;
         if (cr.chidraStatus) {
           text += `- **Dasha Chidra:** ${cr.chidraStatus.phase}\n`;
-        }
-        if (cr.sambandha) {
-          text += `- **MD–AD Sambandha:** ${cr.sambandha.label}\n`;
         }
       }
       const mdLimit = isComprehensive ? 5 : 3;
