@@ -36,10 +36,34 @@ const dasha = {
     progressPct: 75
   },
   mahadashas: [
-    { lord: 'Jupiter', startStr: '2020', endStr: '2036', actualDurationYears: 16 },
-    { lord: 'Saturn', startStr: '2036', endStr: '2055', actualDurationYears: 19 },
-    { lord: 'Mercury', startStr: '2055', endStr: '2072', actualDurationYears: 17 },
-    { lord: 'Ketu', startStr: '2072', endStr: '2079', actualDurationYears: 7 }
+    {
+      lord: 'Jupiter',
+      startStr: '2020-01-01',
+      endStr: '2036-01-01',
+      actualDurationYears: 16,
+      antardashas: [
+        {
+          lord: 'Jupiter',
+          startStr: '2020-01-01',
+          endStr: '2022-02-19',
+          pratyantars: [
+            { lord: 'Jupiter', startStr: '2020-01-01', endStr: '2020-04-15' },
+            { lord: 'Saturn', startStr: '2020-04-15', endStr: '2020-08-18' }
+          ]
+        },
+        {
+          lord: 'Saturn',
+          startStr: '2022-02-19',
+          endStr: '2024-09-01',
+          pratyantars: [
+            { lord: 'Saturn', startStr: '2022-02-19', endStr: '2022-07-12' }
+          ]
+        }
+      ]
+    },
+    { lord: 'Saturn', startStr: '2036-01-01', endStr: '2055-01-01', actualDurationYears: 19, antardashas: [{ lord: 'Saturn', startStr: '2036-01-01', endStr: '2039-01-04' }] },
+    { lord: 'Mercury', startStr: '2055-01-01', endStr: '2072-01-01', actualDurationYears: 17 },
+    { lord: 'Ketu', startStr: '2072-01-01', endStr: '2079-01-01', actualDurationYears: 7 }
   ]
 };
 
@@ -80,6 +104,9 @@ const bhavabala = {
 
 const baseInput = {
   clientName: 'Test Native',
+  birthDate: '1994-03-15',
+  birthTime: '12:01',
+  birthPlace: 'Bokaro Steel City, Jharkhand, India',
   planets,
   shodashvarga,
   ashtakavarga,
@@ -141,6 +168,9 @@ assert.ok(!generalFocused.includes('DETECTED YOGAS'), 'Focused general prompt sh
 assert.ok(generalFocused.includes('PARASHARI ASPECTS'), 'Focused general prompt should include Drishti by default');
 assert.ok(!generalFocused.includes('**House Lords:**'), 'Should not include derived House Lords');
 assert.ok(!generalFocused.includes('**Conjunctions:**'), 'Should not include derived Conjunctions');
+assert.ok(generalFocused.includes('**Birth Details:** 1994-03-15 | 12:01 | Bokaro Steel City, Jharkhand, India'), 'Should include DOB, TOB, POB');
+assert.ok(generalFocused.includes('**Mahadashas & Antardashas:**'), 'Should include all Mahadashas and Antardashas');
+assert.ok(generalFocused.includes('**Pratyantardashas (Jupiter MD):**'), 'Should include Pratyantardashas for active MD');
 assert.ok(generalFocused.includes('## BHAVABALA'), 'Should include BHAVABALA house strengths');
 
 const compPrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'comprehensive' });

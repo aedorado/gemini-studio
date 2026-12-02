@@ -3404,9 +3404,17 @@ function syncPromptSectionToggles() {
 function updateGeminiPrompt() {
   if (!appState.planets || appState.planets.length === 0) return;
 
+  const birthPlaceStr = citySearchInput && citySearchInput.value.trim()
+    ? citySearchInput.value.trim()
+    : (birthLatEl && birthLonEl && birthLatEl.value && birthLonEl.value
+        ? `${birthLatEl.value}, ${birthLonEl.value}`
+        : '');
+
   const promptText = generateGeminiPrompt({
     clientName: appState.currentProfileName || (birthNameEl ? birthNameEl.value.trim() : ''),
     birthDate: birthDateEl ? birthDateEl.value : null,
+    birthTime: birthTimeEl ? birthTimeEl.value : '',
+    birthPlace: birthPlaceStr,
     lifeEvents: appState.lifeEvents,
     gender: birthGenderEl ? birthGenderEl.value : (appState.currentProfileGender || 'male'),
     planets: appState.planets,

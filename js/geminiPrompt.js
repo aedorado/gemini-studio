@@ -28,37 +28,37 @@ export const PROMPT_PRESETS = [
   {
     id: 'general',
     title: '🌟 Comprehensive Life & Destiny',
-    question: 'Provide a Vedic Astrology (Jyotish) reading of this chart.'
+    question: 'Give a clear, grounded reading of this chart: core personality and temperament, major life strengths and recurring challenges, career and financial trajectory, key relationship dynamics, and what the current period highlights.'
   },
   {
     id: 'career',
     title: '💼 Career, Wealth & Status (D10)',
-    question: 'Analyze career, profession, status, and financial prospects.'
+    question: 'What kind of work, leadership style, and career paths best suit this chart? Evaluate earning capacity, long-term financial stability, recognition/status, and any notable career inflection points ahead.'
   },
   {
     id: 'marriage',
     title: '❤️ Marriage & Relationships (D9)',
-    question: 'Analyze marriage and relationship prospects.'
+    question: 'What does this chart indicate about marriage and long-term partnership? Cover relationship patterns, likely timing windows, spouse temperament and compatibility dynamics, and what supports lasting marital harmony.'
   },
   {
     id: 'health',
     title: '🩺 Health & Vitality (Ayur-Jyotish)',
-    question: 'Analyze constitutional health and vitality.'
+    question: 'What are the core constitutional strengths and physical or mental health vulnerabilities in this chart? Highlight any sensitive periods ahead and practical lifestyle habits that support long-term vitality.'
   },
   {
     id: 'dasha',
     title: '⏳ Current Dasha & Transit Timing',
-    question: 'Analyze the active Dasha periods and current transits for the next 1–2 years.'
+    question: 'What major themes, opportunities, and tests are unfolding in the current Dasha and transit periods over the next 1–2 years, and how should I best navigate them?'
   },
   {
     id: 'remedies',
     title: '🌿 Remedies (Upayas) & Balance',
-    question: 'Suggest practical Vedic remedies (Upayas) based on this chart.'
+    question: 'Where does this chart show structural strain or imbalance, and what practical, grounded remedies (Upayas), daily habits, or cautions would be most appropriate—and why?'
   },
   {
     id: 'spiritual',
     title: '🕉️ Spiritual Path & Karma (D20 & D60)',
-    question: 'Analyze spiritual inclinations and karmic patterns.'
+    question: 'What are the deeper karmic themes, inner lessons, and spiritual inclinations shown in this chart, and what practices or mindset best support inner growth?'
   },
   {
     id: 'custom',
@@ -216,6 +216,8 @@ function formatCompactDrishti(drishti) {
 export function generateGeminiPrompt({
   clientName = '',
   birthDate = null,
+  birthTime = '',
+  birthPlace = '',
   lifeEvents = null,
   planets,
   shodashvarga,
@@ -268,6 +270,10 @@ export function generateGeminiPrompt({
   if (clientName) {
     const genderTag = gender ? ` (${gender.charAt(0).toUpperCase() + gender.slice(1)})` : '';
     text += `**Native:** ${clientName}${genderTag}\n`;
+  }
+  const birthMeta = [birthDate, birthTime, birthPlace].map(v => (v || '').toString().trim()).filter(Boolean);
+  if (birthMeta.length > 0) {
+    text += `**Birth Details:** ${birthMeta.join(' | ')}\n`;
   }
 
   // Birth Panchanga (optional)
@@ -344,9 +350,36 @@ export function generateGeminiPrompt({
           text += `- **Dasha Chidra:** ${cr.chidraStatus.phase}\n`;
         }
       }
-      const mdLimit = isComprehensive ? 5 : 3;
-      const upcoming = dasha.mahadashas.slice(0, mdLimit).map(md => `${md.lord} (${md.startStr}–${md.endStr})`).join(' | ');
-      text += `- **Sequence:** ${upcoming}\n`;
+      const hasNestedAntars = dasha.mahadashas && dasha.mahadashas.some(md => md.antardashas && md.antardashas.length > 0);
+      if (hasNestedAntars) {
+        text += `- **Mahadashas & Antardashas:**\n`;
+        for (const md of dasha.mahadashas) {
+          const ads = (md.antardashas || []).filter(ad => !ad.isPreNatal);
+          if (ads.length === 0) continue;
+          const adStr = ads.map(ad => `${ad.lord} (${ad.startStr}–${ad.endStr})`).join(' | ');
+          text += `  - **${md.lord} MD (${md.startStr}–${md.endStr}):** ${adStr}\n`;
+        }
+        const cr = dasha.currentRunning;
+        const activeMd = cr
+          ? (dasha.mahadashas.find(md => `${md.startStr} → ${md.endStr}` === cr.mdSpan) || dasha.mahadashas.find(md => md.lord === cr.md))
+          : dasha.mahadashas[0];
+        if (activeMd && activeMd.antardashas) {
+          const adsWithPds = activeMd.antardashas.filter(ad => !ad.isPreNatal && ad.pratyantars && ad.pratyantars.length > 0);
+          if (adsWithPds.length > 0) {
+            text += `- **Pratyantardashas (${activeMd.lord} MD):**\n`;
+            for (const ad of adsWithPds) {
+              const pds = ad.pratyantars.filter(pd => !pd.isPreNatal);
+              if (pds.length === 0) continue;
+              const pdStr = pds.map(pd => `${pd.lord} (${pd.startStr}–${pd.endStr})`).join(' | ');
+              text += `  - **${ad.lord} AD:** ${pdStr}\n`;
+            }
+          }
+        }
+      } else {
+        const mdLimit = isComprehensive ? 5 : 3;
+        const upcoming = dasha.mahadashas.slice(0, mdLimit).map(md => `${md.lord} (${md.startStr}–${md.endStr})`).join(' | ');
+        text += `- **Sequence:** ${upcoming}\n`;
+      }
     }
 
     if (activeSections.yogini && yoginiDasha && yoginiDasha.currentRunning) {
