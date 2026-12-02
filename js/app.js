@@ -3419,6 +3419,7 @@ function updateGeminiPrompt() {
     panchanga: appState.panchanga,
     drishti: appState.drishti,
     shadbala: appState.shadbala,
+    bhavabala: appState.bhavabala,
     selectedPresetId: appState.selectedPresetId,
     customQuestion: appState.customQuestion,
     promptMode: appState.promptMode,

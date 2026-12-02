@@ -1,14 +1,28 @@
-import { SIGNS } from './constants.js';
+import { SIGNS, SHODASHVARGA_DEFS } from './constants.js';
+import { getDignity } from './shodashvarga.js';
 import { formatLifeEventsForPrompt } from './lifeEvents.js';
 
 const VARGA_LABELS = {
-  D6: 'D6 Shashthamsha',
+  D2: 'D2 Hora',
+  D3: 'D3 Drekkana',
+  D4: 'D4 Chaturthamsha',
+  D7: 'D7 Saptamsha',
   D9: 'D9 Navamsha',
   D10: 'D10 Dashamsha',
+  D12: 'D12 Dwadashamsha',
+  D16: 'D16 Shodashamsha',
   D20: 'D20 Vimshamsha',
+  D24: 'D24 Chaturvimshamsha',
   D30: 'D30 Trimshamsha',
   D60: 'D60 Shashtiamsha'
 };
+
+const FAVORABLE_DIGNITIES = new Set([
+  'Exalted (Uchcha)',
+  'Moolatrikona',
+  'Own Sign (Swakshetra)',
+  'Friend (Mitra)'
+]);
 
 export const PROMPT_PRESETS = [
   {
@@ -55,40 +69,43 @@ export const PROMPT_PRESETS = [
 
 const PRESET_CONFIG = {
   general: {
-    vargas: ['D9', 'D10'],
+    vargas: ['D2', 'D4', 'D7', 'D9', 'D10', 'D12'],
     sections: {
       panchanga: true,
       shadbala: true,
+      bhavabala: true,
       sav: true,
       yogini: true,
       transits: true,
-      drishti: true,
+      drishti: false,
       yogas: false,
       lifeEvents: false
     }
   },
   career: {
-    vargas: ['D9', 'D10'],
+    vargas: ['D2', 'D9', 'D10'],
     sections: {
       panchanga: false,
       shadbala: true,
+      bhavabala: true,
       sav: true,
       yogini: false,
       transits: false,
-      drishti: true,
+      drishti: false,
       yogas: false,
       lifeEvents: false
     }
   },
   marriage: {
-    vargas: ['D9'],
+    vargas: ['D7', 'D9'],
     sections: {
       panchanga: false,
       shadbala: false,
+      bhavabala: true,
       sav: false,
       yogini: false,
       transits: false,
-      drishti: true,
+      drishti: false,
       yogas: false,
       lifeEvents: false
     }
@@ -98,6 +115,7 @@ const PRESET_CONFIG = {
     sections: {
       panchanga: false,
       shadbala: true,
+      bhavabala: true,
       sav: true,
       yogini: false,
       transits: true,
@@ -107,10 +125,11 @@ const PRESET_CONFIG = {
     }
   },
   dasha: {
-    vargas: ['D9'],
+    vargas: ['D9', 'D10'],
     sections: {
       panchanga: false,
       shadbala: false,
+      bhavabala: false,
       sav: true,
       yogini: true,
       transits: true,
@@ -120,14 +139,15 @@ const PRESET_CONFIG = {
     }
   },
   remedies: {
-    vargas: ['D9'],
+    vargas: ['D9', 'D30'],
     sections: {
       panchanga: false,
       shadbala: true,
+      bhavabala: true,
       sav: true,
       yogini: false,
       transits: false,
-      drishti: true,
+      drishti: false,
       yogas: false,
       lifeEvents: false
     }
@@ -137,6 +157,7 @@ const PRESET_CONFIG = {
     sections: {
       panchanga: true,
       shadbala: false,
+      bhavabala: false,
       sav: false,
       yogini: false,
       transits: false,
@@ -150,6 +171,7 @@ const PRESET_CONFIG = {
     sections: {
       panchanga: false,
       shadbala: false,
+      bhavabala: false,
       sav: false,
       yogini: false,
       transits: false,
@@ -205,6 +227,7 @@ export function generateGeminiPrompt({
   panchanga = null,
   drishti = null,
   shadbala = null,
+  bhavabala = null,
   gender = 'male',
   selectedPresetId = 'general',
   customQuestion = '',
@@ -223,6 +246,7 @@ export function generateGeminiPrompt({
     ? {
         panchanga: true,
         shadbala: true,
+        bhavabala: true,
         sav: true,
         yogini: true,
         transits: true,
@@ -233,7 +257,7 @@ export function generateGeminiPrompt({
     : { ...cfg.sections, ...(sections || {}) };
 
   const vargaCols = isComprehensive
-    ? ['D9', 'D10', 'D20', 'D30', 'D60']
+    ? ['D2', 'D3', 'D4', 'D7', 'D9', 'D10', 'D12', 'D16', 'D20', 'D24', 'D30', 'D60']
     : cfg.vargas;
 
   const finalQuestion = selectedPresetId === 'custom' && customQuestion.trim()
@@ -277,8 +301,8 @@ export function generateGeminiPrompt({
       text += `- **Vargottama (D1 = D9):** ${shodashvarga.vargottamaList.join(', ')}\n\n`;
     }
     const headers = vargaCols.map(v => VARGA_LABELS[v] || v);
-    text += `| Planet | ${headers.join(' | ')} |\n`;
-    text += `|---|${vargaCols.map(() => '---').join('|')}|\n`;
+    text += `| Planet | ${headers.join(' | ')} | Favorable (16) |\n`;
+    text += `|---|${vargaCols.map(() => '---').join('|')}|---|\n`;
     for (const p of planets) {
       const vRow = shodashvarga.matrix.find(r => r.key === p.key);
       if (!vRow) continue;
@@ -286,7 +310,18 @@ export function generateGeminiPrompt({
         const sId = vRow.vargas[v];
         return sId && SIGNS[sId - 1] ? SIGNS[sId - 1].name : '-';
       });
-      text += `| ${p.name} | ${cells.join(' | ')} |\n`;
+      let favCount = '-';
+      if (p.key !== 'ASC') {
+        let count = 0;
+        for (const def of SHODASHVARGA_DEFS) {
+          const sId = vRow.vargas[def.code];
+          if (sId && FAVORABLE_DIGNITIES.has(getDignity(p.key, sId).label)) {
+            count++;
+          }
+        }
+        favCount = `${count}/16`;
+      }
+      text += `| ${p.name} | ${cells.join(' | ')} | ${favCount} |\n`;
     }
   }
 
@@ -348,6 +383,14 @@ export function generateGeminiPrompt({
     for (const p of shadbala.planets) {
       text += `| ${p.name} | ${p.totalRupas.toFixed(2)} | ${p.requiredRupas.toFixed(1)} | ${p.ratioPercent}% | #${p.rank} |\n`;
     }
+  }
+
+  // Bhavabala (purely numerical house strengths & ranks)
+  if (activeSections.bhavabala && bhavabala && bhavabala.houses && bhavabala.houses.length > 0) {
+    text += `\n## BHAVABALA\n`;
+    text += bhavabala.houses
+      .map(h => `H${h.house} ${h.signName.substring(0, 3)}: ${h.totalRupas.toFixed(2)}R (#${h.rank})`)
+      .join(' | ') + `\n`;
   }
 
   // Detected Yogas (structural names & planets only)

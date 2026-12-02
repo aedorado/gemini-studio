@@ -71,6 +71,13 @@ const yogas = [
   { name: 'Gajakesari Yoga', strength: 'Strong', planets: ['Jupiter', 'Moon'], description: 'Jupiter in kendra from Moon.' }
 ];
 
+const bhavabala = {
+  houses: [
+    { house: 1, signName: 'Gemini', totalRupas: 7.42, rank: 1 },
+    { house: 2, signName: 'Cancer', totalRupas: 6.10, rank: 2 }
+  ]
+};
+
 const baseInput = {
   clientName: 'Test Native',
   planets,
@@ -80,12 +87,15 @@ const baseInput = {
   yoginiDasha,
   yogas,
   drishti,
-  shadbala
+  shadbala,
+  bhavabala
 };
 
-// 1. Marriage preset is focused: D9 only, no D10/D60/SAV/Shadbala/Yogini
+// 1. Marriage preset is focused: D7 & D9 only, no D10/D60/SAV/Shadbala/Yogini
 const marriagePrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'marriage' });
+assert.ok(marriagePrompt.includes('D7 Saptamsha'), 'Marriage prompt should include D7 Saptamsha');
 assert.ok(marriagePrompt.includes('D9 Navamsha'), 'Marriage prompt should include D9 Navamsha');
+assert.ok(marriagePrompt.includes('Favorable (16)'), 'Divisional table should include Favorable (16) varga count');
 assert.ok(!marriagePrompt.includes('D10 Dashamsha'), 'Marriage prompt should omit D10 Dashamsha');
 assert.ok(!marriagePrompt.includes('D60 Shashtiamsha'), 'Marriage prompt should omit D60 Shashtiamsha');
 assert.ok(!marriagePrompt.includes('SARVASHTAKAVARGA'), 'Marriage prompt should omit SAV');
@@ -127,6 +137,10 @@ assert.ok(!dashaFocused.includes('Pre-baked reading should be omitted'), 'Focuse
 
 const generalFocused = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'focused' });
 assert.ok(!generalFocused.includes('DETECTED YOGAS'), 'Focused general prompt should omit DETECTED YOGAS by default');
+assert.ok(!generalFocused.includes('PARASHARI ASPECTS'), 'Focused general prompt should omit Drishti by default');
+assert.ok(!generalFocused.includes('**House Lords:**'), 'Should not include derived House Lords');
+assert.ok(!generalFocused.includes('**Conjunctions:**'), 'Should not include derived Conjunctions');
+assert.ok(generalFocused.includes('## BHAVABALA'), 'Should include BHAVABALA house strengths');
 
 const compPrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'comprehensive' });
 assert.ok(compPrompt.includes('D20 Vimshamsha'));
