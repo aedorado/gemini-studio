@@ -92,7 +92,9 @@ assert.ok(!marriagePrompt.includes('SARVASHTAKAVARGA'), 'Marriage prompt should 
 assert.ok(!marriagePrompt.includes('SHADBALA'), 'Marriage prompt should omit Shadbala');
 assert.ok(!marriagePrompt.includes('Yogini Dasha'), 'Marriage prompt should omit Yogini Dasha');
 assert.ok(!marriagePrompt.includes('| Planet | D1 Rashi |'), 'Divisional table should not repeat D1 Rashi');
-assert.ok(!marriagePrompt.includes('Jaimini'), 'Persona should not claim Jaimini data when none is provided');
+assert.ok(!marriagePrompt.includes('Jaimini'), 'Should not claim Jaimini data when none is provided');
+assert.ok(!marriagePrompt.includes('Please structure your response'), 'Should not prescribe response structure');
+assert.ok(!marriagePrompt.includes('Act as a'), 'Should not include loaded persona instructions');
 
 // 2. Spiritual preset includes D20 Vimshamsha and D60 Shashtiamsha
 const spiritualPrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'spiritual' });
@@ -123,11 +125,16 @@ const dashaFocused = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'das
 assert.ok(dashaFocused.includes('Yogini Dasha'));
 assert.ok(!dashaFocused.includes('Pre-baked reading should be omitted'), 'Focused mode should omit pre-baked Yogini quote');
 
+const generalFocused = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'focused' });
+assert.ok(!generalFocused.includes('DETECTED YOGAS'), 'Focused general prompt should omit DETECTED YOGAS by default');
+
 const compPrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'comprehensive' });
 assert.ok(compPrompt.includes('D20 Vimshamsha'));
 assert.ok(compPrompt.includes('D30 Trimshamsha'));
 assert.ok(compPrompt.includes('SHADBALA'));
-assert.ok(compPrompt.includes('Pre-baked reading should be omitted'));
+assert.ok(compPrompt.includes('DETECTED YOGAS'));
+assert.ok(!compPrompt.includes('Pre-baked reading should be omitted'), 'Comprehensive mode should also omit pre-baked Yogini predictions');
+assert.ok(!compPrompt.includes('Jupiter in kendra from Moon.'), 'Yoga descriptions/predictions should be omitted');
 
 // 6. All presets render cleanly
 for (const p of PROMPT_PRESETS) {
