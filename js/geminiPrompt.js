@@ -1,41 +1,50 @@
 import { SIGNS } from './constants.js';
 import { formatLifeEventsForPrompt } from './lifeEvents.js';
 
+const VARGA_LABELS = {
+  D6: 'D6 Shashthamsha',
+  D9: 'D9 Navamsha',
+  D10: 'D10 Dashamsha',
+  D20: 'D20 Vimshamsha',
+  D30: 'D30 Trimshamsha',
+  D60: 'D60 Shashtiamsha'
+};
+
 export const PROMPT_PRESETS = [
   {
     id: 'general',
-    title: '🌟 Comprehensive Life & Destiny Reading',
-    question: 'Please provide a comprehensive Vedic Astrology (Jyotish) reading of this Kundali. Analyze my core personality, career trajectory, financial stability, relationships, health tendencies, and overall life destiny.'
+    title: '🌟 Comprehensive Life & Destiny',
+    question: 'Provide a balanced Vedic Astrology (Jyotish) reading of this Kundali covering core temperament, career trajectory, financial stability, relationships, and key life themes.'
   },
   {
     id: 'career',
-    title: '💼 Career, Wealth & Status (D10 Focus)',
-    question: 'Please analyze my career, profession, status, and financial growth in detail. Specifically integrate the 10th house, 11th house, 2nd house from Lagna and Moon, the D10 Dashamsha chart placements, and Ashtakavarga strength to advise on the most suitable fields, leadership potential, and wealth accumulation.'
+    title: '💼 Career, Wealth & Status (D10)',
+    question: 'Analyze career direction, profession, status, and wealth potential. Integrate the 10th, 11th, and 2nd houses (from Lagna and Moon), D10 Dashamsha, Shadbala, and Ashtakavarga strength.'
   },
   {
     id: 'marriage',
-    title: '❤️ Marriage, Relationships & Compatibility (D9 Focus)',
-    question: 'Please provide an in-depth analysis of my marriage and relationship prospects. Examine the 7th house, 7th lord, Venus/Jupiter placements, the D9 Navamsha chart, timing of marriage/partnership, spouse characteristics, and marital harmony.'
+    title: '❤️ Marriage & Relationships (D9)',
+    question: 'Analyze marriage and long-term relationship prospects. Examine the 7th house, 7th lord, Venus/Jupiter, D9 Navamsha, likely timing windows, and relationship dynamics.'
   },
   {
     id: 'health',
-    title: '🩺 Health, Vitality & Medical Astrology (Ayur-Jyotish)',
-    question: 'Please provide a comprehensive Medical Astrology (Ayur-Jyotish) analysis of this chart. Evaluate my constitutional strength and vitality (Lagna & Lagna lord), mental resilience (Moon & Mercury), and potential vulnerabilities across the 6th house (Roga - acute illnesses & digestion), 8th house (chronic ailments, longevity & reproductive/excretory system), and 12th house (sleep & hospitalization). Analyze any afflictions to vital Karakas (Sun for vitality/heart, Moon for fluids/mental peace, Mars for blood/inflammation, Saturn for joints/nervous wear), Ayurvedic dosha tendencies (Vata, Pitta, Kapha), critical transit and Dasha timing periods to safeguard health, and practical lifestyle, dietary, or Ayurvedic wellness recommendations.'
+    title: '🩺 Health & Vitality (Ayur-Jyotish)',
+    question: 'Evaluate constitutional vitality (Lagna, Lagna lord, Moon), potential health vulnerabilities across the 6th, 8th, and 12th houses, D30 Trimshamsha, and current Dasha/transit periods to watch.'
   },
   {
     id: 'dasha',
-    title: '⏳ Current Dasha & Transit (Gochar) Timing',
-    question: 'Analyze my currently active Vimshottari Mahadasha, Antardasha, and Pratyantardasha combined with current planetary transits (Saturn, Jupiter, Rahu-Ketu, Sade Sati). What specific karma and themes are ripening right now, and what should I anticipate or prepare for in the next 1-2 years?'
+    title: '⏳ Current Dasha & Transit Timing',
+    question: 'Analyze the active Vimshottari and Yogini Dashas alongside current Gochar transits (Saturn, Jupiter, Rahu–Ketu). What themes are ripening now and over the next 1–2 years?'
   },
   {
     id: 'remedies',
-    title: '🌿 Astrological Remedies (Upayas) & Gemstones',
-    question: 'Based on planetary afflictions, debilitations, or vulnerable houses in my Ashtakavarga, recommend practical Vedic remedies (Upayas). Include suitable mantras, charitable deeds, gemstone or metal recommendations (with necessary cautions), and behavioral lifestyle alignments.'
+    title: '🌿 Remedies (Upayas) & Balance',
+    question: 'Based on weak Shadbala planets, low-bindu Ashtakavarga houses, and current Dasha lords, suggest practical Vedic remedies (Upayas), lifestyle alignments, and any cautions.'
   },
   {
     id: 'spiritual',
-    title: '🕉️ Spiritual Evolution & Karmic Debt (D20 & D60)',
-    question: 'What are my soul\'s deepest karmic lessons according to the Rahu-Ketu axis, D20 Vimshamsha, and D60 Shashtiamsha? How can I align with my highest spiritual purpose (Dharma) and overcome recurring past-life patterns?'
+    title: '🕉️ Spiritual Path & Karma (D20 & D60)',
+    question: 'Explore the chart\'s deeper karmic patterns and spiritual inclinations using the Rahu–Ketu axis, 9th/12th houses, D20 Vimshamsha, and D60 Shashtiamsha.'
   },
   {
     id: 'custom',
@@ -43,6 +52,185 @@ export const PROMPT_PRESETS = [
     question: ''
   }
 ];
+
+const PRESET_CONFIG = {
+  general: {
+    vargas: ['D9', 'D10'],
+    sections: {
+      panchanga: true,
+      shadbala: true,
+      sav: true,
+      yogini: true,
+      transits: true,
+      drishti: true,
+      yogas: true,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Core Chart Theme** (Lagna, Moon, dominant planetary strengths)',
+      '2. **Key Life Areas** (Career, wealth, relationships, vitality)',
+      '3. **Current Timing** (Active Dasha & major transits)',
+      '4. **Practical Guidance** (Key focus areas and balanced next steps)'
+    ]
+  },
+  career: {
+    vargas: ['D9', 'D10'],
+    sections: {
+      panchanga: false,
+      shadbala: true,
+      sav: true,
+      yogini: false,
+      transits: false,
+      drishti: true,
+      yogas: true,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Vocational Profile** (10th house/lord, D10 Dashamsha, strongest planets)',
+      '2. **Wealth & Growth Potential** (2nd/11th houses, SAV bindus, relevant yogas)',
+      '3. **Timing & Transitions** (How current Dasha activates career houses)',
+      '4. **Actionable Career Strategy**'
+    ]
+  },
+  marriage: {
+    vargas: ['D9'],
+    sections: {
+      panchanga: false,
+      shadbala: false,
+      sav: false,
+      yogini: false,
+      transits: false,
+      drishti: true,
+      yogas: true,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Relationship & 7th House Analysis** (7th house/lord, Venus/Jupiter)',
+      '2. **D9 Navamsha Confirmation** (Dignity, 7th in D9, Vargottama status)',
+      '3. **Timing & Harmony** (Active Dasha relevance and practical dynamics)'
+    ]
+  },
+  health: {
+    vargas: ['D9', 'D30'],
+    sections: {
+      panchanga: false,
+      shadbala: true,
+      sav: true,
+      yogini: false,
+      transits: true,
+      drishti: false,
+      yogas: false,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Constitutional Vitality** (Lagna, Lagna lord, Moon, Shadbala strengths/weaknesses)',
+      '2. **Vulnerable Houses & Systems** (6th, 8th, 12th houses, low SAV houses, D30)',
+      '3. **Sensitive Timing & Preventive Care** (Current Dasha, transits, lifestyle balance)'
+    ]
+  },
+  dasha: {
+    vargas: ['D9'],
+    sections: {
+      panchanga: false,
+      shadbala: false,
+      sav: true,
+      yogini: true,
+      transits: true,
+      drishti: false,
+      yogas: false,
+      lifeEvents: true
+    },
+    responseStructure: [
+      '1. **Active Dasha Synthesis** (Vimshottari MD/AD/PD + Yogini alignment)',
+      '2. **Transit (Gochar) Overlay** (Saturn, Jupiter, Rahu–Ketu against natal Moon/Lagna & SAV)',
+      '3. **1–2 Year Outlook & Priorities**'
+    ]
+  },
+  remedies: {
+    vargas: ['D9'],
+    sections: {
+      panchanga: false,
+      shadbala: true,
+      sav: true,
+      yogini: false,
+      transits: false,
+      drishti: true,
+      yogas: false,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Planetary & House Vulnerabilities** (Weak Shadbala, low SAV, afflictions)',
+      '2. **Targeted Upayas** (Mantras, charity, behavioral/lifestyle alignments)',
+      '3. **Gemstone & Caution Notes** (Only if clearly warranted, noting contraindications)'
+    ]
+  },
+  spiritual: {
+    vargas: ['D9', 'D20', 'D60'],
+    sections: {
+      panchanga: true,
+      shadbala: false,
+      sav: false,
+      yogini: false,
+      transits: false,
+      drishti: false,
+      yogas: true,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Karmic Axis & Dharma** (Rahu–Ketu, 9th/12th houses, Panchanga)',
+      '2. **D20 & D60 Synthesis** (Spiritual inclinations and deeper karmic patterns)',
+      '3. **Grounded Spiritual Practices**'
+    ]
+  },
+  custom: {
+    vargas: ['D9', 'D10'],
+    sections: {
+      panchanga: false,
+      shadbala: false,
+      sav: false,
+      yogini: false,
+      transits: false,
+      drishti: false,
+      yogas: false,
+      lifeEvents: false
+    },
+    responseStructure: [
+      '1. **Direct Answer** (Grounded in the relevant houses, lords, and divisional placements)',
+      '2. **Timing & Key Nuances** (Dasha/transit relevance if applicable)'
+    ]
+  }
+};
+
+/**
+ * Returns the default section visibility flags for a given preset.
+ */
+export function getPresetDefaultSections(presetId = 'general') {
+  const cfg = PRESET_CONFIG[presetId] || PRESET_CONFIG.general;
+  return { ...cfg.sections };
+}
+
+/**
+ * Format Parashari Drishti compactly (grouped by aspecting planet).
+ */
+function formatCompactDrishti(drishti) {
+  let out = `\n## PARASHARI ASPECTS (DRISHTI)\n`;
+  if (drishti.mutualAspects && drishti.mutualAspects.length > 0) {
+    out += `**Mutual Aspects:** ${drishti.mutualAspects.map(m => m.description).join('; ')}\n`;
+  }
+  if (drishti.aspectsOnPlanets && drishti.aspectsOnPlanets.length > 0) {
+    const grouped = new Map();
+    for (const ap of drishti.aspectsOnPlanets) {
+      const key = `${ap.aspectingPlanet} (H${ap.fromHouse})`;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(`${ap.aspectedPlanet} (H${ap.toHouse})`);
+    }
+    out += `**Planetary Aspects:**\n`;
+    for (const [source, targets] of grouped.entries()) {
+      out += `- **${source}** → ${targets.join(', ')}\n`;
+    }
+  }
+  return out;
+}
 
 export function generateGeminiPrompt({
   clientName = '',
@@ -60,194 +248,191 @@ export function generateGeminiPrompt({
   shadbala = null,
   gender = 'male',
   selectedPresetId = 'general',
-  customQuestion = ''
+  customQuestion = '',
+  promptMode = 'focused',
+  sections = null
 }) {
   const lagna = planets.find(p => p.key === 'ASC');
   const moon = planets.find(p => p.key === 'Moon');
   const lagnaSignId = lagna ? lagna.signId : 1;
 
-  let preset = PROMPT_PRESETS.find(p => p.id === selectedPresetId) || PROMPT_PRESETS[0];
-  let finalQuestion = selectedPresetId === 'custom' && customQuestion.trim()
-    ? customQuestion.trim()
-    : preset.question;
+  const preset = PROMPT_PRESETS.find(p => p.id === selectedPresetId) || PROMPT_PRESETS[0];
+  const cfg = PRESET_CONFIG[preset.id] || PRESET_CONFIG.general;
+  const isComprehensive = promptMode === 'comprehensive';
 
-  let text = `# VEDIC ASTROLOGY (JYOTISH) CHART READING REQUEST\n\n`;
+  const activeSections = isComprehensive
+    ? {
+        panchanga: true,
+        shadbala: true,
+        sav: true,
+        yogini: true,
+        transits: true,
+        drishti: true,
+        yogas: true,
+        lifeEvents: true
+      }
+    : { ...cfg.sections, ...(sections || {}) };
+
+  const vargaCols = isComprehensive
+    ? ['D9', 'D10', 'D20', 'D30', 'D60']
+    : cfg.vargas;
+
+  const finalQuestion = selectedPresetId === 'custom' && customQuestion.trim()
+    ? customQuestion.trim()
+    : (preset.question || 'Analyze this chart for the native\'s question.');
+
+  let text = `# VEDIC ASTROLOGY (JYOTISH) CONSULTATION\n\n`;
   if (clientName) {
     const genderTag = gender ? ` (${gender.charAt(0).toUpperCase() + gender.slice(1)})` : '';
-    text += `**Native / Client:** ${clientName}${genderTag}\n\n`;
+    text += `**Native:** ${clientName}${genderTag}\n`;
   }
-  text += `Act as a master Vedic Astrologer (Jyotishi) trained in the classical Parashari system (Brihat Parashara Hora Shastra, Jaimini Sutras, and Phaladeepika). Please provide a deep, highly nuanced, practical, and objective chart analysis based on the verified birth chart calculations provided below.\n\n`;
+  text += `Act as a Vedic Astrologer (Jyotishi) trained in classical Parashari principles (*Brihat Parashara Hora Shastra*, *Phaladeepika*). Base your analysis strictly on the verified calculations below.\n`;
 
-  // Birth Panchanga Section
-  if (panchanga) {
-    text += `## 0. BIRTH PANCHANGA (FIVE LIMBS OF TIME)\n`;
-    text += `- **Tithi:** ${panchanga.tithi.name} (${panchanga.tithi.paksha}, #${panchanga.tithi.number}) [Elapsed: ${panchanga.tithi.progressPct}%]\n`;
-    text += `- **Vaara (Solar Day):** ${panchanga.vaara.name} (${panchanga.vaara.sanskrit}), Day Lord: **${panchanga.vaara.lord}**\n`;
-    text += `- **Janma Nakshatra:** ${panchanga.nakshatra.name} (Pada ${panchanga.nakshatra.pada}), Lord: **${panchanga.nakshatra.lord}**\n`;
-    text += `- **Nitya Yoga:** ${panchanga.yoga.name} (${panchanga.yoga.isAuspicious ? 'Auspicious' : 'Inauspicious/Sensitive'})\n`;
-    text += `- **Karana:** ${panchanga.karana.name}\n\n`;
+  // Birth Panchanga (optional)
+  if (activeSections.panchanga && panchanga) {
+    text += `\n## BIRTH PANCHANGA\n`;
+    text += `- **Tithi:** ${panchanga.tithi.name} (${panchanga.tithi.paksha}, #${panchanga.tithi.number}, ${panchanga.tithi.progressPct}% elapsed)\n`;
+    text += `- **Vaara:** ${panchanga.vaara.name} (${panchanga.vaara.sanskrit}, Lord: ${panchanga.vaara.lord})\n`;
+    text += `- **Janma Nakshatra:** ${panchanga.nakshatra.name} (Pada ${panchanga.nakshatra.pada}, Lord: ${panchanga.nakshatra.lord})\n`;
+    text += `- **Nitya Yoga:** ${panchanga.yoga.name} | **Karana:** ${panchanga.karana.name}\n`;
   }
 
-  text += `## 1. CORE CHART DATA & PLANETARY POSITIONS (D1 RASHI)\n`;
-  text += `**Ascendant (Lagna):** ${lagna ? `${lagna.signName} (${lagna.signSanskrit}) at ${lagna.dmsFormatted}, Nakshatra: ${lagna.nakshatraName} (Pada ${lagna.pada}, Lord: ${lagna.nakshatraLord})` : 'Unknown'}\n`;
-  text += `**Chandra Lagna (Moon Sign):** ${moon ? `${moon.signName} (${moon.signSanskrit}) at ${moon.dmsFormatted}, Nakshatra: ${moon.nakshatraName} (Pada ${moon.pada}, Lord: ${moon.nakshatraLord})` : 'Unknown'}\n\n`;
+  // Core D1 Chart (always included)
+  text += `\n## CORE CHART (D1 RASHI)\n`;
+  text += `**Lagna:** ${lagna ? `${lagna.signName} (${lagna.signSanskrit}) ${lagna.dmsFormatted}, ${lagna.nakshatraName} Pada ${lagna.pada}` : 'Unknown'}\n`;
+  text += `**Moon (Chandra):** ${moon ? `${moon.signName} (${moon.signSanskrit}) ${moon.dmsFormatted}, ${moon.nakshatraName} Pada ${moon.pada}` : 'Unknown'}\n\n`;
 
-  text += `| Planet | Sign | Degree (DMS) | Nakshatra (Pada) | House (from Lagna) | Dignity | Status |\n`;
+  text += `| Planet | Sign | Degree | Nakshatra (Pada) | House | Dignity | Motion |\n`;
   text += `|---|---|---|---|---|---|---|\n`;
-
-  for (let p of planets) {
+  for (const p of planets) {
     const houseFromLagna = ((p.signId - lagnaSignId + 12) % 12) + 1;
     const vRow = shodashvarga.matrix.find(r => r.key === p.key);
     const dignity = vRow ? vRow.dignityD1.label : '-';
-    const status = p.isRetro ? 'Retrograde [R]' : 'Direct';
-    text += `| ${p.name} | ${p.signName} | ${p.dmsFormatted} | ${p.nakshatraName} (${p.pada}) | House ${houseFromLagna} | ${dignity} | ${status} |\n`;
+    const status = p.isRetro ? 'Retro [R]' : 'Direct';
+    text += `| ${p.name} | ${p.signName} | ${p.dmsFormatted} | ${p.nakshatraName} (${p.pada}) | H${houseFromLagna} | ${dignity} | ${status} |\n`;
   }
 
-  text += `\n## 2. SHODASHVARGA & DIVISIONAL CHART HIGHLIGHTS\n`;
-  if (shodashvarga.vargottamaList && shodashvarga.vargottamaList.length > 0) {
-    text += `- **Vargottama Planets (Same sign in D1 Rashi & D9 Navamsha):** ${shodashvarga.vargottamaList.join(', ')} *(Endowed with intrinsic strength & resilience)*\n`;
-  } else {
-    text += `- **Vargottama Planets:** None\n`;
-  }
-
-  text += `\n**Key Divisional Sign Placements:**\n`;
-  text += `| Planet | D1 Rashi | D9 Navamsha | D10 Dashamsha | D60 Shashtiamsha |\n`;
-  text += `|---|---|---|---|---|\n`;
-  for (let p of planets) {
-    const vRow = shodashvarga.matrix.find(r => r.key === p.key);
-    if (!vRow) continue;
-    const sD1 = SIGNS[vRow.vargas['D1'] - 1].name;
-    const sD9 = SIGNS[vRow.vargas['D9'] - 1].name;
-    const sD10 = SIGNS[vRow.vargas['D10'] - 1].name;
-    const sD60 = SIGNS[vRow.vargas['D60'] - 1].name;
-    text += `| ${p.name} | ${sD1} | ${sD9} | ${sD10} | ${sD60} |\n`;
-  }
-
-  text += `\n## 3. ASHTAKAVARGA ANALYSIS (SARVASHTAKAVARGA - SAV)\n`;
-  text += `- **Total SAV Bindus:** ${ashtakavarga.totalSAV} / 337 (Canonical Parashara benchmark: 28 bindus per house)\n`;
-  text += `- **Strongest House:** House ${ashtakavarga.strongestHouse.house} (${ashtakavarga.strongestHouse.signName}) with **${ashtakavarga.strongestHouse.points} bindus**\n`;
-  text += `- **Weakest House:** House ${ashtakavarga.weakestHouse.house} (${ashtakavarga.weakestHouse.signName}) with **${ashtakavarga.weakestHouse.points} bindus**\n`;
-  text += `\n**SAV Bindu Distribution by Bhava:**\n`;
-  const housePointsStr = ashtakavarga.savByHouse.map(h => `H${h.house} (${h.signName.substring(0, 3)}): ${h.points}`).join(' | ');
-  text += `${housePointsStr}\n`;
-
-  // 4. Dasha Section (Vimshottari & Yogini Dual-Dasha per Mehta Chapters XV & XVI)
-  text += `\n## 4. DUAL DASHA TIMELINE (VIMSHOTTARI & YOGINI - MEHTA & KN RAO METHOD)\n`;
-  if (dasha) {
-    text += `### A. Vimshottari Dasha (120 Years):\n`;
-    text += `- **Birth Balance:** ${dasha.balanceText}\n`;
-    if (dasha.currentRunning) {
-      const cr = dasha.currentRunning;
-      text += `- **🔥 CURRENTLY ACTIVE VIMSHOTTARI:**\n`;
-      text += `  - **Mahadasha (MD):** ${cr.md} (${cr.mdSpan})\n`;
-      text += `  - **Antardasha (AD):** ${cr.ad} (${cr.adSpan})\n`;
-      text += `  - **Pratyantardasha (PD):** ${cr.pd} (${cr.startStr} to ${cr.endStr}) [Progress: ${cr.progressPct}%]\n`;
-      if (cr.chidraStatus) {
-        text += `  - **⚡ Dasha Chidra Warning:** ${cr.chidraStatus.phase} (${cr.chidraStatus.description})\n`;
-      }
-      if (cr.sambandha) {
-        text += `  - **Mutual Sambandha (MD-AD):** ${cr.sambandha.label} - ${cr.sambandha.description}\n`;
-      }
-      if (cr.specialWarning) {
-        text += `  - **⚠️ Classical Alert (Mehta Ch. XV):** ${cr.specialWarning}\n`;
-      }
+  // Relevant Divisional Charts (without repeating D1)
+  if (vargaCols.length > 0 && shodashvarga && shodashvarga.matrix) {
+    text += `\n## DIVISIONAL CHARTS\n`;
+    if (shodashvarga.vargottamaList && shodashvarga.vargottamaList.length > 0) {
+      text += `- **Vargottama (D1 = D9):** ${shodashvarga.vargottamaList.join(', ')}\n\n`;
     }
-    text += `\n**Upcoming Mahadashas Sequence:**\n`;
-    for (let md of dasha.mahadashas.slice(0, 5)) {
-      text += `- **${md.lord} Mahadasha**: ${md.startStr} to ${md.endStr} (${md.actualDurationYears} years)\n`;
+    const headers = vargaCols.map(v => VARGA_LABELS[v] || v);
+    text += `| Planet | ${headers.join(' | ')} |\n`;
+    text += `|---|${vargaCols.map(() => '---').join('|')}|\n`;
+    for (const p of planets) {
+      const vRow = shodashvarga.matrix.find(r => r.key === p.key);
+      if (!vRow) continue;
+      const cells = vargaCols.map(v => {
+        const sId = vRow.vargas[v];
+        return sId && SIGNS[sId - 1] ? SIGNS[sId - 1].name : '-';
+      });
+      text += `| ${p.name} | ${cells.join(' | ')} |\n`;
     }
   }
 
-  if (yoginiDasha && yoginiDasha.currentRunning) {
-    const ycr = yoginiDasha.currentRunning;
-    text += `\n### B. Yogini Dasha (36-Year Cycles - Shiva-Parvati System):\n`;
-    text += `- **Birth Balance:** ${yoginiDasha.balanceText}\n`;
-    text += `- **🔥 CURRENTLY ACTIVE YOGINI:**\n`;
-    text += `  - **Cycle:** ${ycr.cycle} (36-Year Cycle ${ycr.cycle})\n`;
-    text += `  - **Mahadasha (MD):** ${ycr.mdName} (Lord: ${ycr.mdLord}, ${ycr.mdNature}) [${ycr.mdSpan}]\n`;
-    text += `  - **Antardasha (AD):** ${ycr.adName} (Lord: ${ycr.adLord}, ${ycr.adNature}) [${ycr.adSpan}] (Progress: ${ycr.progressPct}%)\n`;
-    text += `  - **📖 Classical Yogini Prediction (Mansagri / Mehta Ch. XVI):** "${ycr.classicalReading}"\n`;
-    text += `\n*Methodology Note for Gemini Consultation: Follow K.N. Rao and M.S. Mehta's dual-dasha synchronization rule. Verify whether significant life events (career breakthroughs, marriage, transfers, or challenges) are doubly indicated when both Vimshottari rulers and Yogini rulers simultaneously activate the relevant houses and karakas.* \n`;
+  // Ashtakavarga (SAV)
+  if (activeSections.sav && ashtakavarga) {
+    text += `\n## SARVASHTAKAVARGA (SAV)\n`;
+    text += `- **Total:** ${ashtakavarga.totalSAV} / 337 (Avg: 28/house) | **Strongest:** H${ashtakavarga.strongestHouse.house} (${ashtakavarga.strongestHouse.signName}, ${ashtakavarga.strongestHouse.points}) | **Weakest:** H${ashtakavarga.weakestHouse.house} (${ashtakavarga.weakestHouse.signName}, ${ashtakavarga.weakestHouse.points})\n`;
+    text += `- **By House:** ${ashtakavarga.savByHouse.map(h => `H${h.house} ${h.signName.substring(0, 3)}: ${h.points}`).join(' | ')}\n`;
   }
 
-  // 5. Transits Section
-  if (transits && transits.transitSummary) {
-    text += `\n## 5. REAL-TIME PLANETARY TRANSITS (GOCHAR)\n`;
+  // Dasha Timeline (always include active Vimshottari; Yogini when enabled)
+  if (dasha || (activeSections.yogini && yoginiDasha)) {
+    text += `\n## DASHA TIMELINE\n`;
+    if (dasha) {
+      text += `### Vimshottari Dasha (Birth Balance: ${dasha.balanceText})\n`;
+      if (dasha.currentRunning) {
+        const cr = dasha.currentRunning;
+        text += `- **Active:** **${cr.md} MD** (${cr.mdSpan}) › **${cr.ad} AD** (${cr.adSpan}) › **${cr.pd} PD** (${cr.startStr} to ${cr.endStr}, ${cr.progressPct}%)\n`;
+        if (cr.chidraStatus) {
+          text += `- **Dasha Chidra:** ${cr.chidraStatus.phase} (${cr.chidraStatus.description})\n`;
+        }
+        if (cr.sambandha) {
+          text += `- **MD–AD Sambandha:** ${cr.sambandha.label} — ${cr.sambandha.description}\n`;
+        }
+        if (cr.specialWarning) {
+          text += `- **Alert:** ${cr.specialWarning}\n`;
+        }
+      }
+      const mdLimit = isComprehensive ? 5 : 3;
+      const upcoming = dasha.mahadashas.slice(0, mdLimit).map(md => `${md.lord} (${md.startStr}–${md.endStr})`).join(' | ');
+      text += `- **Sequence:** ${upcoming}\n`;
+    }
+
+    if (activeSections.yogini && yoginiDasha && yoginiDasha.currentRunning) {
+      const ycr = yoginiDasha.currentRunning;
+      text += `\n### Yogini Dasha (Cycle ${ycr.cycle})\n`;
+      text += `- **Active:** **${ycr.mdName}** (${ycr.mdLord}, ${ycr.mdNature}) [${ycr.mdSpan}] › **${ycr.adName}** (${ycr.adLord}, ${ycr.adNature}) [${ycr.adSpan}] (${ycr.progressPct}%)\n`;
+      if (isComprehensive && ycr.classicalReading) {
+        text += `- **Classical Note:** "${ycr.classicalReading}"\n`;
+      }
+    }
+  }
+
+  // Gochar Transits
+  if (activeSections.transits && transits && transits.transitSummary) {
+    text += `\n## CURRENT TRANSITS (GOCHAR)\n`;
     if (transits.alerts && transits.alerts.length > 0) {
-      text += `**Major Transit Formations:**\n`;
-      for (let al of transits.alerts) {
-        text += `- **${al.title}**: ${al.desc}\n`;
+      for (const al of transits.alerts) {
+        text += `- **${al.title}:** ${al.desc}\n`;
       }
       text += `\n`;
     }
-    text += `| Transiting Planet | Sign & Degree | House from Lagna | House from Moon | SAV Bindus | Verdict |\n`;
+    text += `| Planet | Sign & Degree | From Lagna | From Moon | SAV | Verdict |\n`;
     text += `|---|---|---|---|---|---|\n`;
-    for (let tp of transits.transitSummary) {
+    for (const tp of transits.transitSummary) {
       const retro = tp.isRetro ? ' [R]' : '';
-      text += `| ${tp.name}${retro} | ${tp.signName} ${tp.dmsFormatted} | House ${tp.houseFromLagna} | House ${tp.houseFromMoon} | ${tp.savPoints} pts | ${tp.savVerdict} |\n`;
+      text += `| ${tp.name}${retro} | ${tp.signName} ${tp.dmsFormatted} | H${tp.houseFromLagna} | H${tp.houseFromMoon} | ${tp.savPoints} | ${tp.savVerdict} |\n`;
     }
   }
 
-  // Parashari Drishti (Aspects) Section
-  if (drishti) {
-    text += `\n## 6. PARASHARI PLANETARY ASPECTS (DRISHTI)\n`;
-    if (drishti.mutualAspects && drishti.mutualAspects.length > 0) {
-      text += `**Key Mutual Aspects (Sambandha):**\n`;
-      for (let ma of drishti.mutualAspects) {
-        text += `- ${ma.description}\n`;
+  // Parashari Drishti (compact)
+  if (activeSections.drishti && drishti) {
+    text += formatCompactDrishti(drishti);
+  }
+
+  // Shadbala
+  if (activeSections.shadbala && shadbala && shadbala.planets && shadbala.planets.length > 0) {
+    text += `\n## SHADBALA (PLANETARY STRENGTH)\n`;
+    text += `| Planet | Rupas (Req) | Ratio | Rank | Verdict |\n`;
+    text += `|---|---|---|---|---|\n`;
+    for (const p of shadbala.planets) {
+      text += `| ${p.name} | ${p.totalRupas.toFixed(2)} (${p.requiredRupas.toFixed(1)}) | ${p.ratioPercent}% | #${p.rank} | ${p.verdict} |\n`;
+    }
+  }
+
+  // Detected Yogas
+  if (activeSections.yogas) {
+    text += `\n## DETECTED YOGAS\n`;
+    if (yogas && yogas.length > 0) {
+      const yogaList = isComprehensive ? yogas : yogas.slice(0, 12);
+      for (const y of yogaList) {
+        const strengthTag = y.strength ? ` (${y.strength})` : '';
+        const planetsTag = y.planets && y.planets.length > 0 ? ` [${y.planets.join(', ')}]` : '';
+        text += `- **${y.name}**${strengthTag}${planetsTag}: ${y.description}\n`;
       }
-      text += `\n`;
-    }
-    if (drishti.aspectsOnPlanets && drishti.aspectsOnPlanets.length > 0) {
-      text += `**Full Planetary Aspects Matrix:**\n`;
-      for (let ap of drishti.aspectsOnPlanets) {
-        text += `- ${ap.aspectingPlanet} (H${ap.fromHouse}) casts ${ap.aspectType} on ${ap.aspectedPlanet} (H${ap.toHouse})\n`;
+      if (!isComprehensive && yogas.length > 12) {
+        text += `- *(${yogas.length - 12} additional minor yogas omitted in Focused mode)*\n`;
       }
-      text += `\n`;
+    } else {
+      text += `- No major classical yogas detected automatically.\n`;
     }
   }
 
-  // Shadbala (Six-fold Planetary Strength) Section
-  if (shadbala && shadbala.planets && shadbala.planets.length > 0) {
-    text += `\n## 7. SHADBALA (SIX-FOLD PLANETARY POTENCY & RANKING)\n`;
-    text += `| Planet | Total Rupas | Req Rupas | Ratio % | Rank | Classical Verdict |\n`;
-    text += `|---|---|---|---|---|---|\n`;
-    for (let p of shadbala.planets) {
-      text += `| ${p.name} | ${p.totalRupas.toFixed(2)} | ${p.requiredRupas.toFixed(1)} | ${p.ratioPercent}% | #${p.rank} | ${p.verdict} |\n`;
-    }
-    if (shadbala.summary) {
-      text += `\n*Top Strength Planet:* **${shadbala.summary.topPlanet.name}** (${shadbala.summary.topPlanet.ratioPercent}% of req)\n`;
-      text += `*Most Vulnerable Planet:* **${shadbala.summary.weakPlanet.name}** (${shadbala.summary.weakPlanet.ratioPercent}% of req)\n`;
-    }
-    text += `\n`;
-  }
-
-  text += `\n## 8. DETECTED SPECIAL YOGAS & FORMATIONS (BPHS D-A-R-E MATRIX)\n`;
-  if (yogas && yogas.length > 0) {
-    for (let y of yogas) {
-      const strengthTag = y.strength ? ` (${y.strength})` : '';
-      const planetsTag = y.planets && y.planets.length > 0 ? ` [Grahas: ${y.planets.join(', ')}]` : '';
-      const dashaTag = y.dashaTiming ? ` | Timing: ${y.dashaTiming}` : '';
-      text += `- **${y.name}** [${y.dare ? y.dare + ' - ' : ''}${y.category}]${strengthTag}${planetsTag}: ${y.description}${dashaTag}\n`;
-    }
-  } else {
-    text += `- No major classical yogas detected automatically.\n`;
-  }
-
-  // Section 9: Verified Historical Life Events (for Birth Time Rectification & Calibration)
-  if (lifeEvents && lifeEvents.length > 0) {
+  // Historical Life Events (for timing calibration / BTR)
+  if (activeSections.lifeEvents && lifeEvents && lifeEvents.length > 0) {
     text += formatLifeEventsForPrompt(lifeEvents, planets, dasha, ashtakavarga, birthDate);
   }
 
+  // Question & Tailored Response Format
   text += `\n---\n`;
-  text += `## USER CONSULTATION QUESTION:\n`;
+  text += `## CONSULTATION QUESTION\n`;
   text += `"${finalQuestion}"\n\n`;
-  text += `Please structure your response with:\n`;
-  text += `1. **Executive Astrological Summary** (Core chart theme & temperament)\n`;
-  text += `2. **In-Depth Answer to the User's Consultation Question**\n`;
-  text += `3. **Planetary Influences & Divisional Confirmation** (Synthesizing D1, D9, D10 & Ashtakavarga)\n`;
-  text += `4. **Dasha & Transit (Gochar) Correlation** (How current timing & transits impact this)\n`;
-  text += `5. **Actionable Wisdom & Guidance** (Practical decisions, spiritual perspective, and remedies)\n`;
+  text += `Please structure your response as:\n`;
+  text += cfg.responseStructure.join('\n') + `\n`;
 
   return text;
 }

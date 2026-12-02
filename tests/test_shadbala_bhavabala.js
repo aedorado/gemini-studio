@@ -11,7 +11,7 @@
 import { parsePlanetaryInput } from '../js/parser.js';
 import { calculateShodashvargaMatrix } from '../js/shodashvarga.js';
 import { calculateShadbala, calculateBhavabala } from '../js/shadbala.js';
-import { ANURAG_SHARMA_PROFILE, ANURAG_SHADBALA_BENCHMARK, ANURAG_BHAVABALA_BENCHMARK } from './fixtures/anurag_sharma.js';
+import { ANURAG_SHARMA_PROFILE, ANURAG_SHADBALA_BENCHMARK, ANURAG_BHAVABALA_BENCHMARK, ANURAG_CHALIT_BENCHMARK } from './fixtures/anurag_sharma.js';
 
 const PLANET_KEYS = ['Sun', 'Moon', 'Mars', 'Merc', 'Jupt', 'Venu', 'Satn'];
 
@@ -36,8 +36,22 @@ export function runShadbalaBhavabalaTests() {
 
   const parsed = parsePlanetaryInput(ANURAG_SHARMA_PROFILE.rawInput);
   const shodash = calculateShodashvargaMatrix(parsed);
-  const shadbalaResult = calculateShadbala(parsed, shodash.matrix, ANURAG_SHARMA_PROFILE.tob, new Date(ANURAG_SHARMA_PROFILE.dob));
-  const bhavabalaResult = calculateBhavabala(parsed, shadbalaResult, 2); // Gemini = 2 (0-indexed)
+
+  const signBaseMap = {
+    'aries': 0, 'taurus': 30, 'gemini': 60, 'cancer': 90,
+    'leo': 120, 'virgo': 150, 'libra': 180, 'scorpio': 210, 'scorpion': 210,
+    'sagittarius': 240, 'capricorn': 270, 'aquarius': 300, 'pisces': 330
+  };
+  const bhavMadhyas = ANURAG_CHALIT_BENCHMARK.map(h => {
+    const [d, m, s] = h.midDms.split('.').map(Number);
+    const base = signBaseMap[h.midSign.toLowerCase()] ?? 0;
+    return base + d + m / 60 + s / 3600;
+  });
+  const mcDeg = bhavMadhyas[9]; // 10th house Bhava Madhya (MC)
+  const shadbalaOptions = { mcDeg, mcLong: mcDeg, sunrise: 6.45, sunset: 18.45, bhavMadhyas };
+
+  const shadbalaResult = calculateShadbala(parsed, shodash.matrix, ANURAG_SHARMA_PROFILE.tob, new Date(ANURAG_SHARMA_PROFILE.dob), shadbalaOptions);
+  const bhavabalaResult = calculateBhavabala(parsed, shadbalaResult, 2, shadbalaOptions); // Gemini = 2 (0-indexed)
 
   console.log('--- 3.1 Planetary Shadbala Strengths (7 Classical Planets) ---');
   for (const key of PLANET_KEYS) {

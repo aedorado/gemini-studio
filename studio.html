@@ -1628,6 +1628,27 @@
           <div class="prompt-presets-grid" id="preset-buttons-container"></div>
         </div>
 
+        <div class="prompt-controls-bar" id="prompt-controls-bar">
+          <div class="prompt-mode-group">
+            <span class="prompt-controls-label">Depth:</span>
+            <div class="prompt-mode-switch" role="group" aria-label="Prompt depth mode">
+              <button type="button" class="prompt-mode-btn active" data-prompt-mode="focused">Focused</button>
+              <button type="button" class="prompt-mode-btn" data-prompt-mode="comprehensive">Comprehensive</button>
+            </div>
+          </div>
+          <div class="prompt-sections-group" id="prompt-sections-group">
+            <span class="prompt-controls-label">Include:</span>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="panchanga"> Panchanga</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="shadbala"> Shadbala</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="sav"> SAV</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="yogini"> Yogini</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="transits"> Transits</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="drishti"> Drishti</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="yogas"> Yogas</label>
+            <label class="prompt-section-toggle"><input type="checkbox" data-prompt-section="lifeEvents"> Life Events</label>
+          </div>
+        </div>
+
         <div id="custom-question-group" style="display: none; margin-bottom: 16px;">
           <label for="custom-question-input"
             style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 6px;">

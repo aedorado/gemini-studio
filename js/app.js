@@ -6,7 +6,7 @@ import { calculateVimshottariDasha } from './dasha.js';
 import { calculateYoginiDasha, YOGINI_ORDER } from './yogini.js';
 import { detectYogas, loadRaman300Database, matchRaman300Catalog } from './yogas.js';
 import { renderNorthIndianChart, renderSouthIndianChart } from './chartRenderer.js?v=12';
-import { PROMPT_PRESETS, generateGeminiPrompt } from './geminiPrompt.js';
+import { PROMPT_PRESETS, generateGeminiPrompt, getPresetDefaultSections } from './geminiPrompt.js';
 import { POPULAR_CITIES, calculateChartFromBirthDetails, calculateTransits } from './ephemeris.js';
 import { analyzeTransits } from './transits.js';
 import { searchCities, getTimezoneOffsetHours, loadAtlas } from './atlas.js';
@@ -68,6 +68,8 @@ let appState = {
   selectedVarga: 'D1',
   chartStyle: 'north',
   selectedPresetId: 'general',
+  promptMode: 'focused',
+  promptSections: getPresetDefaultSections('general'),
   customQuestion: '',
   generatedPrompt: '',
   currentProfileId: null,
@@ -701,6 +703,28 @@ function setupEventListeners() {
     appState.customQuestion = e.target.value;
     updateGeminiPrompt();
   });
+
+  // Prompt Depth & Section Toggles
+  document.querySelectorAll('.prompt-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-prompt-mode') || 'focused';
+      appState.promptMode = mode;
+      document.querySelectorAll('.prompt-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+      syncPromptSectionToggles();
+      updateGeminiPrompt();
+    });
+  });
+
+  document.querySelectorAll('input[data-prompt-section]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const key = cb.getAttribute('data-prompt-section');
+      if (key) {
+        appState.promptSections[key] = cb.checked;
+        updateGeminiPrompt();
+      }
+    });
+  });
+  syncPromptSectionToggles();
 
   // Copy prompt event handlers
   if (btnCopyPrompt) {
@@ -2618,6 +2642,8 @@ function renderPresetButtons() {
 
       const pId = chip.getAttribute('data-preset-id');
       appState.selectedPresetId = pId;
+      appState.promptSections = getPresetDefaultSections(pId);
+      syncPromptSectionToggles();
 
       presetButtonsContainer.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
@@ -2638,6 +2664,8 @@ function renderPresetButtons() {
       e.stopPropagation();
       const pId = btn.getAttribute('data-preset-id');
       appState.selectedPresetId = pId;
+      appState.promptSections = getPresetDefaultSections(pId);
+      syncPromptSectionToggles();
 
       presetButtonsContainer.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
       const parentChip = btn.closest('.preset-chip');
@@ -3356,6 +3384,21 @@ async function copyPromptWithFeedback(btn = null, customToast = 'Prompt copied! 
 }
 
 /**
+ * Sync Prompt Section Checkboxes with appState
+ */
+function syncPromptSectionToggles() {
+  const group = document.getElementById('prompt-sections-group');
+  const isComprehensive = appState.promptMode === 'comprehensive';
+  if (group) group.classList.toggle('disabled', isComprehensive);
+  document.querySelectorAll('input[data-prompt-section]').forEach(cb => {
+    const key = cb.getAttribute('data-prompt-section');
+    if (key && appState.promptSections) {
+      cb.checked = isComprehensive ? true : Boolean(appState.promptSections[key]);
+    }
+  });
+}
+
+/**
  * Generate & Update Live Gemini AI Prompt
  */
 function updateGeminiPrompt() {
@@ -3377,7 +3420,9 @@ function updateGeminiPrompt() {
     drishti: appState.drishti,
     shadbala: appState.shadbala,
     selectedPresetId: appState.selectedPresetId,
-    customQuestion: appState.customQuestion
+    customQuestion: appState.customQuestion,
+    promptMode: appState.promptMode,
+    sections: appState.promptSections
   });
 
   appState.generatedPrompt = promptText;

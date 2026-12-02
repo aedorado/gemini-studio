@@ -907,6 +907,89 @@ body {
   margin-bottom: 16px;
 }
 
+.prompt-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.prompt-controls-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.prompt-mode-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt-mode-switch {
+  display: inline-flex;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.prompt-mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.prompt-mode-btn.active {
+  background: rgba(124, 58, 237, 0.3);
+  color: #FFF;
+}
+
+.prompt-sections-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prompt-sections-group.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.prompt-section-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  user-select: none;
+}
+
+.prompt-section-toggle input {
+  accent-color: #8B5CF6;
+  cursor: pointer;
+}
+
 .preset-chip {
   background: var(--bg-card-alt);
   border: 1px solid var(--border-subtle);
