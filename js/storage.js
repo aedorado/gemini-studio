@@ -53,7 +53,19 @@ export function getProfiles() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
       return profiles;
     }
-    return JSON.parse(raw);
+    const existing = JSON.parse(raw);
+    const existingIds = new Set(existing.map(p => p.id));
+    let added = false;
+    for (const def of DEFAULT_PROFILES) {
+      if (!existingIds.has(def.id)) {
+        existing.unshift(def);
+        added = true;
+      }
+    }
+    if (added) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+    }
+    return existing;
   } catch (err) {
     console.error('Failed to read profiles from localStorage:', err);
     return [...DEFAULT_PROFILES];

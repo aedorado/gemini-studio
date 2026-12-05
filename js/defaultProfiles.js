@@ -1,6 +1,20 @@
 // Preloaded 102 Verified Vedic Astrology Profiles with Life Events
 export const DEFAULT_PROFILES = [
   {
+    "id": "profile_ketan_goel",
+    "name": "Ketan Goel",
+    "gender": "male",
+    "mode": "birth",
+    "birthDate": "1998-12-05",
+    "birthTime": "21:10:00",
+    "city": "Meerut, Uttar Pradesh, India",
+    "lat": 28.98,
+    "lon": 77.7064,
+    "tz": 5.5,
+    "notes": "",
+    "updatedAt": "2026-12-05T12:12:00.000Z"
+  },
+  {
     "name": "Vinod & Shyama Daughter",
     "gender": "female",
     "mode": "birth",
