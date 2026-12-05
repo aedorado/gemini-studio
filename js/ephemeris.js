@@ -225,3 +225,94 @@ function formatPlanetRecord(key, absLongitude, isRetro) {
     fractionInNakshatra: nakInfo.fractionInNakshatra
   };
 }
+
+/**
+ * Scans upcoming transits (Gochar) over the next `days` (default 365 = 12 months)
+ * and records sign ingresses and retrograde/direct stations for Sun, Mars, Mercury,
+ * Jupiter, Venus, Saturn, Rahu, and Ketu (excluding Moon).
+ */
+export function calculateUpcomingTransits(natalPlanets = [], ashtakavarga = null, startDate = new Date(), days = 365) {
+  const TRACKED_KEYS = ['Jupt', 'Satn', 'Rahu', 'Ketu', 'Mars', 'Sun', 'Venu', 'Merc'];
+  const lagna = natalPlanets.find(p => p.key === 'ASC');
+  const moon = natalPlanets.find(p => p.key === 'Moon');
+  const lagnaSignId = lagna ? lagna.signId : 1;
+  const moonSignId = moon ? moon.signId : 1;
+
+  const getSav = (signId) => {
+    if (!ashtakavarga || !ashtakavarga.savByHouse) return null;
+    const h = ((signId - lagnaSignId + 12) % 12) + 1;
+    const rec = ashtakavarga.savByHouse.find(x => x.house === h);
+    return rec ? rec.points : null;
+  };
+
+  const makeEntry = (p, dateStr) => {
+    const hLagna = ((p.signId - lagnaSignId + 12) % 12) + 1;
+    const hMoon = ((p.signId - moonSignId + 12) % 12) + 1;
+    return {
+      date: dateStr,
+      signId: p.signId,
+      signName: p.signName,
+      houseFromLagna: hLagna,
+      houseFromMoon: hMoon,
+      savPoints: getSav(p.signId)
+    };
+  };
+
+  const baseMs = new Date(startDate).getTime();
+  const timelines = new Map();
+  const prevState = new Map();
+
+  for (let d = 0; d <= days; d += 2) {
+    const dt = new Date(baseMs + d * 86400000);
+    const dateStr = dt.toISOString().split('T')[0];
+    const snap = calculateTransits(dt);
+
+    for (const key of TRACKED_KEYS) {
+      const p = snap.planets.find(x => x.key === key);
+      if (!p) continue;
+
+      if (!timelines.has(key)) {
+        timelines.set(key, {
+          key,
+          name: p.name,
+          initial: makeEntry(p, dateStr),
+          ingresses: [],
+          stations: []
+        });
+        prevState.set(key, { signId: p.signId, isRetro: p.isRetro });
+        continue;
+      }
+
+      const prev = prevState.get(key);
+      const tl = timelines.get(key);
+
+      // Refine sign ingress to exact day (check d-1 if sign changed over 2-day step)
+      if (p.signId !== prev.signId) {
+        let exactDate = dateStr;
+        let exactPlanet = p;
+        if (d >= 1) {
+          const dtPrev = new Date(baseMs + (d - 1) * 86400000);
+          const snapPrev = calculateTransits(dtPrev);
+          const pPrev = snapPrev.planets.find(x => x.key === key);
+          if (pPrev && pPrev.signId === p.signId) {
+            exactDate = dtPrev.toISOString().split('T')[0];
+            exactPlanet = pPrev;
+          }
+        }
+        tl.ingresses.push(makeEntry(exactPlanet, exactDate));
+        prev.signId = p.signId;
+      }
+
+      // Record retrograde/direct stations for non-nodal planets
+      if (key !== 'Rahu' && key !== 'Ketu' && p.isRetro !== prev.isRetro) {
+        tl.stations.push({
+          date: dateStr,
+          motion: p.isRetro ? 'R' : 'D'
+        });
+        prev.isRetro = p.isRetro;
+      }
+    }
+  }
+
+  return TRACKED_KEYS.map(k => timelines.get(k)).filter(Boolean);
+}

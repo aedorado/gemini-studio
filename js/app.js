@@ -7,7 +7,7 @@ import { calculateYoginiDasha, YOGINI_ORDER } from './yogini.js';
 import { detectYogas, loadRaman300Database, matchRaman300Catalog } from './yogas.js';
 import { renderNorthIndianChart, renderSouthIndianChart } from './chartRenderer.js?v=12';
 import { PROMPT_PRESETS, generateGeminiPrompt, getPresetDefaultSections } from './geminiPrompt.js';
-import { POPULAR_CITIES, calculateChartFromBirthDetails, calculateTransits } from './ephemeris.js';
+import { POPULAR_CITIES, calculateChartFromBirthDetails, calculateTransits, calculateUpcomingTransits } from './ephemeris.js';
 import { analyzeTransits } from './transits.js';
 import { searchCities, getTimezoneOffsetHours, loadAtlas } from './atlas.js';
 import { calculatePanchanga } from './panchanga.js';
@@ -1193,6 +1193,7 @@ function recalcDashaAndTransits() {
     const transitRes = calculateTransits(new Date(targetDateStr));
     appState.transits = transitRes;
     appState.transitAnalysis = analyzeTransits(appState.planets, transitRes.planets, appState.ashtakavarga);
+    appState.upcomingTransits = calculateUpcomingTransits(appState.planets, appState.ashtakavarga, new Date(targetDateStr), 365);
 
     // Calculate Shani Sade Sati
     if (moon && transitRes.planets) {
@@ -3424,6 +3425,7 @@ function updateGeminiPrompt() {
     yoginiDasha: appState.yoginiDasha,
     yogas: appState.yogas,
     transits: appState.transitAnalysis,
+    upcomingTransits: appState.upcomingTransits,
     panchanga: appState.panchanga,
     drishti: appState.drishti,
     shadbala: appState.shadbala,

@@ -226,6 +226,7 @@ export function generateGeminiPrompt({
   yoginiDasha = null,
   yogas,
   transits = null,
+  upcomingTransits = null,
   panchanga = null,
   drishti = null,
   shadbala = null,
@@ -397,6 +398,21 @@ export function generateGeminiPrompt({
     for (const tp of transits.transitSummary) {
       const retro = tp.isRetro ? ' [R]' : '';
       text += `| ${tp.name}${retro} | ${tp.signName} ${tp.dmsFormatted} | H${tp.houseFromLagna} | H${tp.houseFromMoon} | ${tp.savPoints} |\n`;
+    }
+    if (upcomingTransits && upcomingTransits.length > 0) {
+      const fmtPt = (e, includeDate = false) => {
+        const savStr = e.savPoints !== null && e.savPoints !== undefined ? `, SAV ${e.savPoints}` : '';
+        const base = `${e.signName} (H${e.houseFromLagna}/M${e.houseFromMoon}${savStr})`;
+        return includeDate ? `${base} on ${e.date}` : base;
+      };
+      text += `\n### Upcoming 12 Months Gochar (Sign Ingresses & Stations)\n`;
+      for (const ut of upcomingTransits) {
+        const parts = [fmtPt(ut.initial, false), ...ut.ingresses.map(ing => fmtPt(ing, true))];
+        const stationStr = ut.stations && ut.stations.length > 0
+          ? ` | Stations: ${ut.stations.map(s => `[${s.motion}] ${s.date}`).join(', ')}`
+          : '';
+        text += `- **${ut.name}:** ${parts.join(' → ')}${stationStr}\n`;
+      }
     }
   }
 

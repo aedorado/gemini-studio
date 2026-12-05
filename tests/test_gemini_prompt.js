@@ -4,6 +4,8 @@ import { parsePlanetaryInput } from '../js/parser.js';
 import { calculateShodashvargaMatrix } from '../js/shodashvarga.js';
 import { calculateAshtakavarga } from '../js/ashtakavarga.js';
 import { calculateDrishti } from '../js/drishti.js';
+import { calculateTransits, calculateUpcomingTransits } from '../js/ephemeris.js';
+import { analyzeTransits } from '../js/transits.js';
 
 const SAMPLE_TABLE = `
 ASC  Gemini     09° 01' 55" Ardra       1
@@ -102,6 +104,13 @@ const bhavabala = {
   ]
 };
 
+const transitSnap = calculateTransits(new Date('2026-12-04'));
+const transits = analyzeTransits(planets, transitSnap.planets, ashtakavarga);
+const t0 = Date.now();
+const upcomingTransits = calculateUpcomingTransits(planets, ashtakavarga, new Date('2026-12-04'), 365);
+const elapsedMs = Date.now() - t0;
+console.log(`⏱️ calculateUpcomingTransits(365d) ran in ${elapsedMs}ms`);
+
 const baseInput = {
   clientName: 'Test Native',
   birthDate: '1994-03-15',
@@ -113,6 +122,8 @@ const baseInput = {
   dasha,
   yoginiDasha,
   yogas,
+  transits,
+  upcomingTransits,
   drishti,
   shadbala,
   bhavabala
@@ -172,6 +183,8 @@ assert.ok(generalFocused.includes('**Birth Details:** 1994-03-15 | 12:01 | Bokar
 assert.ok(generalFocused.includes('**Mahadashas & Antardashas:**'), 'Should include all Mahadashas and Antardashas');
 assert.ok(generalFocused.includes('**Pratyantardashas (Jupiter MD):**'), 'Should include Pratyantardashas for active MD');
 assert.ok(generalFocused.includes('## BHAVABALA'), 'Should include BHAVABALA house strengths');
+assert.ok(generalFocused.includes('### Upcoming 12 Months Gochar (Sign Ingresses & Stations)'), 'Should include 12-month Gochar section');
+assert.ok(generalFocused.includes('**Jupiter:**'), 'Should include Jupiter 12-month Gochar');
 
 const compPrompt = generateGeminiPrompt({ ...baseInput, selectedPresetId: 'general', promptMode: 'comprehensive' });
 assert.ok(compPrompt.includes('D20 Vimshamsha'));

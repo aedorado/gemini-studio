@@ -47,15 +47,42 @@ export async function loadAtlas() {
 }
 
 
+const CITY_ALIASES = {
+  bangalore: 'bengaluru',
+  bengaluru: 'bangalore',
+  allahabad: 'prayagraj',
+  prayagraj: 'allahabad',
+  gurgaon: 'gurugram',
+  gurugram: 'gurgaon',
+  baroda: 'vadodara',
+  vadodara: 'baroda',
+  calcutta: 'kolkata',
+  bombay: 'mumbai',
+  madras: 'chennai',
+  banaras: 'varanasi',
+  benares: 'varanasi',
+  trivandrum: 'thiruvananthapuram',
+  cochin: 'kochi',
+  mysore: 'mysuru',
+  mangalore: 'mangaluru',
+  poona: 'pune',
+  simla: 'shimla',
+  pondicherry: 'puducherry',
+  vizag: 'visakhapatnam',
+  bokaro: 'bokaro steel city'
+};
+
 /**
  * Performs fast, prefix-priority search on the local city database.
- * Matches city name, province/state, and country.
+ * Matches city name, province/state, country, aliases, and multi-token queries (e.g. "Haldwani, Uttarakhand").
  */
 export async function searchCities(query, limit = 8) {
   if (!query || query.trim().length < 2) return [];
 
   const db = await loadAtlas();
   const qClean = query.trim().toLowerCase();
+  const aliasTarget = CITY_ALIASES[qClean] || null;
+  const tokens = qClean.split(/[\s,]+/).filter(t => t.length >= 2);
 
   const exactMatches = [];
   const startsWithMatches = [];
@@ -67,16 +94,25 @@ export async function searchCities(query, limit = 8) {
     const province = (c.province || '').toLowerCase();
     const country = (c.country || '').toLowerCase();
 
-    if (cityName === qClean || cityAscii === qClean) {
+    if (
+      cityName === qClean ||
+      cityAscii === qClean ||
+      (aliasTarget && (cityName === aliasTarget || cityAscii === aliasTarget))
+    ) {
       exactMatches.push(c);
-    } else if (cityName.startsWith(qClean) || cityAscii.startsWith(qClean)) {
+    } else if (
+      cityName.startsWith(qClean) ||
+      cityAscii.startsWith(qClean) ||
+      (aliasTarget && (cityName.startsWith(aliasTarget) || cityAscii.startsWith(aliasTarget)))
+    ) {
       startsWithMatches.push(c);
-    } else if (cityName.includes(qClean) || province.includes(qClean) || country.includes(qClean)) {
+    } else if (tokens.length > 1) {
+      const fullText = `${cityName} ${cityAscii} ${province} ${country}`;
+      if (tokens.every(t => fullText.includes(t))) {
+        containsMatches.push(c);
+      }
+    } else if (cityName.includes(qClean) || cityAscii.includes(qClean) || province.includes(qClean) || country.includes(qClean)) {
       containsMatches.push(c);
-    }
-
-    if (exactMatches.length + startsWithMatches.length >= limit * 2) {
-      break;
     }
   }
 
